@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/feedback.html",
+      "destination": "/index.html"
+    }
+  ]
+}
