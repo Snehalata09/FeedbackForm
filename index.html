@@ -23,14 +23,14 @@
        Design Tokens & Base Reset
        ========================================================================== */
     :root {
-      --gradient-primary: linear-gradient(135deg, #164A7A, #2774B8);
-      --color-primary: #2774B8;
-      --color-primary-hover: #1E5E96;
-      --color-primary-soft: #EBF4FC;
+      --gradient-primary: linear-gradient(135deg, #1E1B4B, #4F46E5);
+      --color-primary: #4F46E5;
+      --color-primary-hover: #4338CA;
+      --color-primary-soft: #EEF2FF;
       --color-bg: #F8FAFC;
       --color-surface: #FFFFFF;
       --color-border: #E2E8F0;
-      --color-border-focus: #2774B8;
+      --color-border-focus: #4F46E5;
       --color-text-primary: #0F172A;
       --color-text-secondary: #475569;
       --color-text-muted: #94A3B8;
@@ -45,7 +45,7 @@
       --radius-card: 16px;
       --radius-input: 10px;
       --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
-      --shadow-header: 0 4px 16px rgba(22, 74, 122, 0.18);
+      --shadow-header: 0 4px 16px rgba(30, 27, 75, 0.22);
     }
 
     *,
@@ -294,7 +294,7 @@
     .form-textarea:focus {
       outline: none;
       border-color: var(--color-border-focus);
-      box-shadow: 0 0 0 3px rgba(39, 116, 184, 0.16);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
     }
 
     .form-input.is-invalid,
@@ -371,7 +371,7 @@
       border-color: var(--color-primary);
       color: #FFFFFF;
       font-weight: 600;
-      box-shadow: 0 2px 6px rgba(39, 116, 184, 0.28);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
     }
 
     /* ==========================================================================
@@ -727,7 +727,7 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 4px 12px rgba(39, 116, 184, 0.25);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
@@ -825,6 +825,76 @@
       text-align: right;
     }
 
+    .summary-stars {
+      color: var(--color-star);
+      letter-spacing: 1px;
+      font-size: 0.95rem;
+    }
+
+    .summary-stars-muted {
+      color: var(--color-star-inactive);
+    }
+
+    .summary-rating-num {
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-left: 4px;
+      font-size: 0.85rem;
+    }
+
+    .category-table {
+      margin-top: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    }
+
+    .category-cell {
+      padding: 10px 8px;
+      text-align: center;
+      border-right: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .category-cell-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .category-cell-stars {
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    .thankyou-footer {
+      margin-top: 16px;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+    }
+
+    .location-retry-btn {
+      margin-top: 18px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--gradient-primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
     /* Spinner */
     .spinner {
       width: 20px;
@@ -900,6 +970,23 @@
       <p id="invalidMessage" class="state-message">
         This feedback link is invalid or has already been submitted.
       </p>
+    </section>
+
+    <!-- 2b. Location Permission Required Gate -->
+    <section id="locationGateState" class="card state-card hidden" aria-live="assertive">
+      <div class="state-icon error" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+      </div>
+      <h2 class="state-title">Location Access Required</h2>
+      <p id="locationGateMessage" class="state-message">
+        Please allow Location access in your browser to fill and submit this feedback form.
+      </p>
+      <button type="button" id="retryLocationBtn" class="location-retry-btn">
+        Enable Location &amp; Continue
+      </button>
     </section>
 
     <!-- 3. Main Feedback Form -->
@@ -1066,7 +1153,7 @@
           </label>
 
           <div id="uploadZone" class="upload-zone">
-            <input type="file" id="photoInput" accept="image/*" aria-label="Upload Single Picture" />
+            <input type="file" id="photoInput" accept="image/*" capture="environment" aria-label="Upload Single Picture" />
             <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -1103,23 +1190,21 @@
         </svg>
       </div>
       <h2 class="state-title">Thank You!</h2>
-      <p class="state-message">
-        Your feedback has been submitted successfully. We truly appreciate your time and insights.
-      </p>
+      <p class="state-message">Your feedback has been submitted successfully.</p>
       <div class="summary-box">
         <div class="summary-row">
           <span class="summary-key">Party Name</span>
           <span id="summaryPartyName" class="summary-val">—</span>
         </div>
         <div class="summary-row">
-          <span class="summary-key">Rating Submitted</span>
+          <span class="summary-key">Overall Rating</span>
           <span id="summaryRating" class="summary-val">—</span>
         </div>
-        <div class="summary-row">
-          <span class="summary-key">Categories</span>
-          <span id="summaryCategories" class="summary-val">—</span>
-        </div>
       </div>
+      <div id="summaryCategoryTable" class="category-table"></div>
+      <p class="thankyou-footer">
+        Thank you for your valuable time. We appreciate your support.
+      </p>
     </section>
   </main>
 
@@ -1160,8 +1245,10 @@
         photoPreviewUrl: '',
         latitude: 0.0,
         longitude: 0.0,
-        geoAddress: ''
+        geoAddress: '',
+        assignedSalesPersonId: ''
       };
+      let locationWatchId = null;
 
       /* ========================================================================
          DOM References
@@ -1169,6 +1256,9 @@
       const loadingState = document.getElementById('loadingState');
       const invalidState = document.getElementById('invalidState');
       const invalidMessage = document.getElementById('invalidMessage');
+      const locationGateState = document.getElementById('locationGateState');
+      const locationGateMessage = document.getElementById('locationGateMessage');
+      const retryLocationBtn = document.getElementById('retryLocationBtn');
       const feedbackForm = document.getElementById('feedbackForm');
       const thankYouState = document.getElementById('thankYouState');
 
@@ -1216,7 +1306,7 @@
       // Thank you summary
       const summaryPartyName = document.getElementById('summaryPartyName');
       const summaryRating = document.getElementById('summaryRating');
-      const summaryCategories = document.getElementById('summaryCategories');
+      const summaryCategoryTable = document.getElementById('summaryCategoryTable');
 
       /* ========================================================================
          View Helpers
@@ -1224,6 +1314,7 @@
       function showSection(sectionEl) {
         loadingState.classList.add('hidden');
         invalidState.classList.add('hidden');
+        locationGateState.classList.add('hidden');
         feedbackForm.classList.add('hidden');
         thankYouState.classList.add('hidden');
         sectionEl.classList.remove('hidden');
@@ -1252,56 +1343,124 @@
       }
 
       /* ========================================================================
-         Silent Geolocation Capture
+         Location & Camera Permissions + Live Geolocation Tracking
          ======================================================================== */
+      function startLocationWatch() {
+        if (!('geolocation' in navigator) || locationWatchId !== null) {
+          return;
+        }
+        locationWatchId = navigator.geolocation.watchPosition(
+          (position) => {
+            state.latitude = Number(position.coords.latitude) || 0.0;
+            state.longitude = Number(position.coords.longitude) || 0.0;
+            if (state.latitude !== 0.0 && state.longitude !== 0.0) {
+              state.geoAddress = `${state.latitude.toFixed(5)}, ${state.longitude.toFixed(5)}`;
+            }
+          },
+          () => {
+            // Permission denied or unavailable; keep default
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+      }
+
+      function stopLocationWatch() {
+        if (locationWatchId !== null && 'geolocation' in navigator) {
+          navigator.geolocation.clearWatch(locationWatchId);
+          locationWatchId = null;
+        }
+      }
+
+      async function requestCameraPermissionOnOpen() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+          });
+          // Release immediately so the native file/camera picker can use the camera
+          stream.getTracks().forEach((track) => track.stop());
+        } catch (_) {
+          // User declined or no camera; file picker still works
+        }
+      }
+
       function captureGeolocation() {
         return new Promise((resolve) => {
           if (!('geolocation' in navigator)) {
-            resolve();
+            resolve(false);
             return;
           }
           navigator.geolocation.getCurrentPosition(
             (position) => {
               state.latitude = Number(position.coords.latitude) || 0.0;
               state.longitude = Number(position.coords.longitude) || 0.0;
-              resolve();
+              if (state.latitude !== 0.0 && state.longitude !== 0.0) {
+                state.geoAddress = `${state.latitude.toFixed(5)}, ${state.longitude.toFixed(5)}`;
+                resolve(true);
+              } else {
+                resolve(false);
+              }
             },
             () => {
-              // Permission denied or unavailable; default gracefully to 0.0
-              state.latitude = 0.0;
-              state.longitude = 0.0;
-              resolve();
+              resolve(false);
             },
-            { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
           );
         });
       }
 
+      async function ensureLocationAndOpenForm() {
+        const granted = await captureGeolocation();
+        if (granted && state.latitude !== 0.0 && state.longitude !== 0.0) {
+          startLocationWatch();
+          requestCameraPermissionOnOpen();
+          showSection(feedbackForm);
+        } else {
+          locationGateMessage.textContent =
+            'Location permission is required to fill this form. Please allow location access in your browser settings and tap Retry.';
+          showSection(locationGateState);
+        }
+      }
+
+      retryLocationBtn.addEventListener('click', () => {
+        showSection(loadingState);
+        ensureLocationAndOpenForm();
+      });
+
       /* ========================================================================
-         URL Token & Auto-Fetch Party Context
+         URL Token / Party Referral & Auto-Fetch Party Context
          ======================================================================== */
       async function initForm() {
         const params = new URLSearchParams(window.location.search);
         const token = (params.get('token') || '').trim();
         const fallbackPartyId = (params.get('partyId') || '').trim();
-        const fallbackSalesPersonId = (params.get('salesPersonId') || '').trim();
+        const fallbackSalesPersonId = (
+          params.get('ref') ||
+          params.get('salesPersonId') ||
+          ''
+        ).trim();
+        const fallbackSalesPersonName = (params.get('refName') || '').trim();
 
-        if (!token) {
-          state.customerId = fallbackPartyId;
+        if (!token && !fallbackPartyId) {
           state.salesPersonId = fallbackSalesPersonId;
-          captureGeolocation();
-          showSection(feedbackForm);
+          state.salesPersonName = fallbackSalesPersonName;
+          await ensureLocationAndOpenForm();
           return;
         }
 
         state.token = token;
 
-        // Start silent geolocation capture in the background
-        captureGeolocation();
-
         try {
+          const queryParams = new URLSearchParams();
+          if (token) queryParams.set('token', token);
+          if (fallbackPartyId) queryParams.set('partyId', fallbackPartyId);
+          if (fallbackSalesPersonId) queryParams.set('ref', fallbackSalesPersonId);
+          if (fallbackSalesPersonName) queryParams.set('refName', fallbackSalesPersonName);
+
           const response = await fetch(
-            `${API_BASE}/api/feedback/form-context?token=${encodeURIComponent(token)}`,
+            `${API_BASE}/api/feedback/form-context?${queryParams.toString()}`,
             { method: 'GET', headers: { Accept: 'application/json' } }
           );
 
@@ -1324,11 +1483,12 @@
           state.pincode = data.pincode || '';
           state.phone = data.phone || '';
           state.email = data.email || '';
+          state.assignedSalesPersonId = data.assignedSalesPersonId || '';
           state.salesPersonId = data.salesPersonId || fallbackSalesPersonId || '';
-          state.salesPersonName = data.salesPersonName || '';
+          state.salesPersonName = data.salesPersonName || fallbackSalesPersonName || '';
 
           populatePartyDetails();
-          showSection(feedbackForm);
+          await ensureLocationAndOpenForm();
         } catch (err) {
           showInvalidState('Unable to verify your feedback link. Please check your connection and try again.');
         }
@@ -1587,6 +1747,29 @@
         photoUploadStatus.textContent = '';
       }
 
+      async function compressImageToKB(file, maxKB = 150, maxWidth = 1024) {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxWidth / bitmap.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        if (typeof bitmap.close === 'function') bitmap.close();
+
+        let quality = 0.75;
+        let blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, 'image/jpeg', quality)
+        );
+        while (blob && blob.size / 1024 > maxKB && quality > 0.25) {
+          quality -= 0.1;
+          blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, 'image/jpeg', quality)
+          );
+        }
+        return blob || file;
+      }
+
       photoInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1601,38 +1784,45 @@
         photoPreviewImg.src = state.photoPreviewUrl;
         photoFileName.textContent = file.name;
         photoUploadStatus.className = 'preview-status';
-        photoUploadStatus.textContent = 'Uploading photo...';
+        photoUploadStatus.textContent = 'Compressing photo...';
         uploadZone.classList.add('hidden');
         photoPreviewCard.classList.remove('hidden');
 
         try {
-          const formData = new FormData();
-          formData.append('photo', file);
+          const compressedBlob = await compressImageToKB(file, 150, 1024);
+          const sizeKB = Math.max(1, Math.round(compressedBlob.size / 1024));
+          photoUploadStatus.textContent = `Uploading photo (${sizeKB} KB)...`;
 
-          const res = await fetch(`${API_BASE}/api/upload/photo`, {
-            method: 'POST',
-            body: formData
-          });
+          const formData = new FormData();
+          formData.append('file', compressedBlob, 'feedback.jpg');
+          formData.append('upload_preset', 'krivisha');
+          formData.append('folder', 'krivisha/market_feedback');
+
+          const res = await fetch(
+            'https://api.cloudinary.com/v1_1/ryqsnpqw/image/upload',
+            {
+              method: 'POST',
+              body: formData
+            }
+          );
 
           if (!res.ok) {
-            throw new Error('Upload failed');
+            throw new Error('Cloudinary upload failed');
           }
 
           const result = await res.json();
-          const uploadedPath =
-            result.picturePath ||
-            result.path ||
-            result.url ||
-            (result.data && (result.data.picturePath || result.data.path || result.data.url)) ||
-            '';
+          const uploadedPath = result.secure_url || result.url || '';
 
           if (!uploadedPath) {
-            throw new Error('Missing picture path in server response');
+            throw new Error('Missing secure_url in Cloudinary response');
           }
 
           state.picturePath = uploadedPath;
+          const finalKB = result.bytes
+            ? Math.max(1, Math.round(result.bytes / 1024))
+            : sizeKB;
           photoUploadStatus.className = 'preview-status success';
-          photoUploadStatus.textContent = 'Photo uploaded';
+          photoUploadStatus.textContent = `Photo uploaded (${finalKB} KB)`;
         } catch (err) {
           state.picturePath = '';
           photoUploadStatus.className = 'preview-status error';
@@ -1760,9 +1950,14 @@
 
         setSubmitting(true);
 
-        // Attempt a quick geolocation refresh if still at default 0.0
+        // Ensure live geolocation is available before allowing submit
         if (state.latitude === 0.0 && state.longitude === 0.0) {
           await captureGeolocation();
+        }
+        if (state.latitude === 0.0 && state.longitude === 0.0) {
+          setSubmitting(false);
+          setSubmitError('Location access is required to submit feedback. Please enable location and try again.');
+          return;
         }
 
         const categoriesArray = Array.from(state.categories);
@@ -1776,6 +1971,7 @@
           token: state.token,
           salesPersonId: state.salesPersonId,
           salesPersonName: state.salesPersonName,
+          assignedSalesPersonId: state.assignedSalesPersonId,
           customerId: state.customerId,
           customerName: state.customerName,
           customerAddress: state.customerAddress,
@@ -1822,11 +2018,21 @@
           const avgDisplay = Number.isInteger(ratingStats.average)
             ? ratingStats.average
             : ratingStats.average.toFixed(1);
+          const buildStarMarkup = (count) => {
+            const filled = '★'.repeat(Math.max(0, Math.min(5, count)));
+            const empty = '★'.repeat(Math.max(0, 5 - Math.max(0, Math.min(5, count))));
+            return `<span class="summary-stars">${filled}<span class="summary-stars-muted">${empty}</span></span>`;
+          };
+
           summaryPartyName.textContent = state.customerName || requestBody.respondentName;
-          summaryRating.textContent = `★ ${avgDisplay} / 5`;
-          summaryCategories.textContent = categoriesArray
-            .map((cat) => `${cat} (${categoryRatingsMap[cat]}★)`)
-            .join(', ');
+          summaryRating.innerHTML = `${buildStarMarkup(ratingStats.rounded)}<span class="summary-rating-num">(${avgDisplay}/5)</span>`;
+          summaryCategoryTable.innerHTML = categoriesArray
+            .map((cat) => {
+              const score = categoryRatingsMap[cat] || 0;
+              return `<div class="category-cell"><div class="category-cell-name">${cat}</div><div class="category-cell-stars">${buildStarMarkup(score)}</div></div>`;
+            })
+            .join('');
+          stopLocationWatch();
           showSection(thankYouState);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
