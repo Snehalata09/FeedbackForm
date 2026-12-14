@@ -1229,6 +1229,7 @@
          ======================================================================== */
       const state = {
         token: '',
+        shareId: '',
         salesPersonId: '',
         salesPersonName: '',
         customerId: '',
@@ -1429,12 +1430,48 @@
         ensureLocationAndOpenForm();
       });
 
+      function getSubmissionStorageKeys() {
+        const keys = [];
+        const uniqueId = state.token || state.shareId;
+        if (uniqueId) {
+          keys.push(`krivisha_fb_used_sid_${uniqueId}`);
+        } else if (state.customerId || state.salesPersonId) {
+          keys.push(
+            `krivisha_fb_used_party_${state.customerId || 'anon'}_${state.salesPersonId || 'none'}`
+          );
+        } else {
+          keys.push('krivisha_fb_used_default');
+        }
+        return keys;
+      }
+
+      function isAlreadySubmittedLocally() {
+        try {
+          return getSubmissionStorageKeys().some(
+            (key) => window.localStorage.getItem(key) === '1'
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function markSubmittedLocally() {
+        try {
+          getSubmissionStorageKeys().forEach((key) => {
+            window.localStorage.setItem(key, '1');
+          });
+        } catch (_) {
+          // Ignore storage errors (e.g., private mode restrictions)
+        }
+      }
+
       /* ========================================================================
          URL Token / Party Referral & Auto-Fetch Party Context
          ======================================================================== */
       async function initForm() {
         const params = new URLSearchParams(window.location.search);
         const token = (params.get('token') || '').trim();
+        const shareId = (params.get('sid') || '').trim();
         const fallbackPartyId = (params.get('partyId') || '').trim();
         const fallbackSalesPersonId = (
           params.get('ref') ||
@@ -1443,14 +1480,23 @@
         ).trim();
         const fallbackSalesPersonName = (params.get('refName') || '').trim();
 
+        state.token = token;
+        state.shareId = shareId;
+        state.customerId = fallbackPartyId;
+        state.salesPersonId = fallbackSalesPersonId;
+
+        if (isAlreadySubmittedLocally()) {
+          showInvalidState(
+            'This feedback link has already been submitted. Each link can only be used once.'
+          );
+          return;
+        }
+
         if (!token && !fallbackPartyId) {
-          state.salesPersonId = fallbackSalesPersonId;
           state.salesPersonName = fallbackSalesPersonName;
           await ensureLocationAndOpenForm();
           return;
         }
-
-        state.token = token;
 
         try {
           const queryParams = new URLSearchParams();
@@ -1948,6 +1994,13 @@
           return;
         }
 
+        if (isAlreadySubmittedLocally()) {
+          showInvalidState(
+            'This feedback link has already been submitted. Each link can only be used once.'
+          );
+          return;
+        }
+
         setSubmitting(true);
 
         // Ensure live geolocation is available before allowing submit
@@ -2014,6 +2067,10 @@
             return;
           }
 
+          // Lock this link locally so it cannot be submitted a second time
+          markSubmittedLocally();
+          submitBtn.disabled = true;
+
           // Populate Thank You summary and show confirmation card
           const avgDisplay = Number.isInteger(ratingStats.average)
             ? ratingStats.average
@@ -2038,6 +2095,15 @@
         } catch (err) {
           setSubmitError('Network error while submitting feedback. Please check your connection and try again.');
           setSubmitting(false);
+        }
+      });
+
+      // Prevent resubmission if user navigates back via browser history
+      window.addEventListener('pageshow', () => {
+        if (isAlreadySubmittedLocally()) {
+          showInvalidState(
+            'This feedback link has already been submitted. Each link can only be used once.'
+          );
         }
       });
 
